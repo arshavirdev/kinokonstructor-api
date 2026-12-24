@@ -16,6 +16,7 @@ use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\Admin\AggregatorRunController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\ContestController;
 use App\Http\Controllers\VacancyController;
@@ -153,6 +154,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/feedback', [FeedbackController::class, 'store']);
     });
     Route::middleware(['moderator'])->group(function () {
+        Route::apiResource('aggregator-runs', AggregatorRunController::class)->only(['index', 'store']);
         Route::apiResource('users', UserAdminController::class);
         Route::controller(UserAdminController::class)->prefix('users/{user}/')->group(function () {
             Route::post('verify', 'markAsVerified');
