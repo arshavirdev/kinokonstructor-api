@@ -156,6 +156,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
     Route::middleware(['moderator'])->group(function () {
         Route::apiResource('aggregator-runs', AggregatorRunController::class)->only(['index', 'store']);
+        Route::post('hidden-events/show', [EventController::class, 'showHidden']);
         Route::get('parser-settings', [ParserSettingController::class, 'index']);
         Route::put('parser-settings/{module}', [ParserSettingController::class, 'update']);
         Route::apiResource('users', UserAdminController::class);

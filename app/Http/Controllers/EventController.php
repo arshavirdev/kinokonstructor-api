@@ -28,6 +28,7 @@ class EventController extends Controller
         $profileId = $user?->profile?->id;
 
         $query = Event::query()->with(['owner', 'media'])
+            ->visibleTo(auth('sanctum')->user(), $request->boolean('with_hidden'))
             ->withCount([
                 'favorites as is_favorite' => fn($q) => $q->where('user_id', $userId),
             ]);
@@ -118,6 +119,19 @@ class EventController extends Controller
         $this->authorize('delete', $event);
         $this->eventService->delete($event);
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Shows the hidden events to everybody, once the aggregator's work is approved.
+     */
+    public function showHidden()
+    {
+        $user = auth()->user();
+        $shown = Event::query()->where('is_hidden', true)
+            ->when(!$user->isAdmin(), fn($q) => $q->where('owner_id', $user->profile?->id))
+            ->update(['is_hidden' => false]);
+
+        return response()->json(['data' => ['shown' => $shown]]);
     }
 
     public function action(Event $event, string $action)

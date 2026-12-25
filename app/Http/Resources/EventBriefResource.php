@@ -38,6 +38,7 @@ class EventBriefResource extends JsonResource
             'created_at' => $this->created_at,
             'date' => $this->date,
             'region_ids' => $this->region_ids,
+            'is_hidden' => (bool) $this->is_hidden,
             Event::IMAGES_FILES => MediaResource::collection($this->getMedia(Event::IMAGES_FILES))
         ];
     }
