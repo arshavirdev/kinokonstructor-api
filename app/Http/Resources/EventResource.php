@@ -46,6 +46,7 @@ class EventResource extends JsonResource
             'created_at' => $this->created_at,
             'date' => $this->date,
             'region_ids' => $this->region_ids,
+            'is_hidden' => (bool) $this->is_hidden,
             'contacts' => $contactsData,
             'privacy_hide' => $privacy,
             'external_link' => $this->external_link,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\Contactable;
 use App\Traits\Favoritable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -27,6 +28,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property-read \Illuminate\Support\Carbon $created_at
  * @property-read \Illuminate\Support\Carbon $updated_at
  * @property array $region_ids
+ * @property bool $is_hidden
  */
 class Event extends Model implements HasMedia
 {
@@ -54,7 +56,8 @@ class Event extends Model implements HasMedia
         'is_recorded',
         'external_link',
         'region_ids',
-        'privacy_hide'
+        'privacy_hide',
+        'is_hidden'
     ];
 
     protected $casts = [
@@ -65,8 +68,32 @@ class Event extends Model implements HasMedia
         'is_archived' => 'boolean',
         'is_recorded' => 'boolean',
         'region_ids' => 'array',
-        'privacy_hide' => 'array'
+        'privacy_hide' => 'array',
+        'is_hidden' => 'boolean'
     ];
+
+    /**
+     * Hidden events are left out, except for admins and the owner when they ask for them.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user, bool $withHidden): Builder
+    {
+        if ($withHidden && $user?->isAdmin()) {
+            return $query;
+        }
+
+        $profileId = $withHidden ? $user?->profile?->id : null;
+
+        return $query->where(fn($q) => $q->where('is_hidden', false)
+            ->when($profileId, fn($q) => $q->orWhere('owner_id', $profileId)));
+    }
+
+    /**
+     * For everybody else a hidden event does not exist, whatever the route.
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->newQuery()->visibleTo(auth('sanctum')->user(), true)->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
 
     public function registerMediaCollections(): void
     {
