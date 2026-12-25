@@ -16,6 +16,7 @@ use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\Admin\AggregatorPageController;
 use App\Http\Controllers\Admin\AggregatorRunController;
 use App\Http\Controllers\Admin\ParserSettingController;
 use App\Http\Controllers\Admin\UserAdminController;
@@ -156,6 +157,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
     Route::middleware(['moderator'])->group(function () {
         Route::apiResource('aggregator-runs', AggregatorRunController::class)->only(['index', 'store']);
+        Route::get('aggregator-pages', [AggregatorPageController::class, 'index']);
+        Route::put('aggregator-pages', [AggregatorPageController::class, 'replace']);
         Route::post('hidden-events/show', [EventController::class, 'showHidden']);
         Route::get('parser-settings', [ParserSettingController::class, 'index']);
         Route::put('parser-settings/{module}', [ParserSettingController::class, 'update']);
