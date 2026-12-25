@@ -30,12 +30,21 @@ class AggregatorRunController extends Controller
              coalesce(sum(tokens_out), 0) as tokens_out, coalesce(sum(cost_rub), 0) as cost_rub'
         )->first();
 
+        $modules = [];
+        foreach ((clone $query)->whereNotNull('modules')->pluck('modules') as $run) {
+            foreach ($run as $module => $spent) {
+                $modules[$module]['tokens'] = ($modules[$module]['tokens'] ?? 0) + $spent['tokens'];
+                $modules[$module]['cost_rub'] = ($modules[$module]['cost_rub'] ?? 0) + $spent['cost_rub'];
+            }
+        }
+
         $runs = $query->orderByDesc('started_at')->orderByDesc('id')->paginate($filters['pageSize'] ?? 25);
 
         return response()->json([
             'data' => $runs->items(),
             'meta' => ['total' => $runs->total(), 'page' => $runs->currentPage(), 'pageSize' => $runs->perPage()],
             'totals' => array_map('floatval', (array) $totals),
+            'modules' => (object) $modules,
             'sources' => AggregatorRun::query()->distinct()->orderBy('source')->pluck('source'),
         ]);
     }
@@ -56,7 +65,6 @@ class AggregatorRunController extends Controller
             'known' => $count,
             'processed' => $count,
             'skipped' => $count,
-            'pending' => $count,
             'failed' => $count,
             'tokens_in' => $count,
             'tokens_out' => $count,
@@ -64,6 +72,9 @@ class AggregatorRunController extends Controller
             'model' => 'nullable|string|max:255',
             'is_test' => 'required|boolean',
             'error' => 'nullable|string',
+            'modules' => 'nullable|array',
+            'modules.*.tokens' => 'required|numeric|min:0',
+            'modules.*.cost_rub' => 'required|numeric|min:0',
         ]);
 
         $run = AggregatorRun::updateOrCreate(['external_id' => $data['external_id']], $data);

@@ -16,5 +16,6 @@ class AggregatorRun extends Model
         'finished_at' => 'datetime',
         'cost_rub' => 'float',
         'is_test' => 'boolean',
+        'modules' => 'array',
     ];
 }

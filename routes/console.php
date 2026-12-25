@@ -20,5 +20,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('telescope:prune')->daily();
-Schedule::command('news:scrape')->daily();
-Schedule::command('events:scrape')->daily();
+// news:scrape and events:scrape are replaced by kinokonstructor-aggregator and no longer run on a schedule.
