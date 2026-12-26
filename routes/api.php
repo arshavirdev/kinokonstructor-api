@@ -17,7 +17,9 @@ use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\Admin\AggregatorPageController;
+use App\Http\Controllers\Admin\AggregatorRequestController;
 use App\Http\Controllers\Admin\AggregatorRunController;
+use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\ParserSettingController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\ContestController;
@@ -67,6 +69,7 @@ Route::apiResource('/resources', ResourceController::class)->only(['show', 'inde
 
 // EVENT
 Route::apiResource('/events', EventController::class)->only(['index', 'show']);
+Route::get('/event-filters', [EventController::class, 'filters']);
 
 // EVENT APPLICATION
 Route::post('/events/{event}/apply', [EventApplicationController::class, 'apply']);
@@ -159,6 +162,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('aggregator-runs', AggregatorRunController::class)->only(['index', 'store']);
         Route::get('aggregator-pages', [AggregatorPageController::class, 'index']);
         Route::put('aggregator-pages', [AggregatorPageController::class, 'replace']);
+        Route::get('aggregator-requests', [AggregatorRequestController::class, 'index']);
+        Route::post('aggregator-requests', [AggregatorRequestController::class, 'store']);
+        Route::post('aggregator-requests/take', [AggregatorRequestController::class, 'take']);
+        Route::put('aggregator-requests/{aggregatorRequest}', [AggregatorRequestController::class, 'update']);
+        Route::delete('news/{news}', [NewsController::class, 'destroy'])->whereNumber('news');
         Route::post('hidden-events/show', [EventController::class, 'showHidden']);
         Route::get('parser-settings', [ParserSettingController::class, 'index']);
         Route::put('parser-settings/{module}', [ParserSettingController::class, 'update']);

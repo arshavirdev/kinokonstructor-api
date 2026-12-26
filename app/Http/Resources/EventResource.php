@@ -20,7 +20,8 @@ class EventResource extends JsonResource
      */
     public function toArray($request)
     {
-        $user = auth()->user();
+        // Also on public routes, where the default guard does not read the token.
+        $user = auth('sanctum')->user();
         $is_owner = (string) $this->owner_id === (string) $user?->profile?->id;
         $privacy = $this->privacy_hide ?? [];
 
@@ -50,6 +51,8 @@ class EventResource extends JsonResource
             'contacts' => $contactsData,
             'privacy_hide' => $privacy,
             'external_link' => $this->external_link,
+            // Who took the event from where is for admins only.
+            'source' => $this->when((bool) $user?->isAdmin(), $this->source),
             Event::IMAGES_FILES => MediaResource::collection($this->getMedia(Event::IMAGES_FILES)),
             Event::FILES => MediaResource::collection($this->getMedia(Event::FILES))
         ];

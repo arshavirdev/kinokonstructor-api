@@ -41,6 +41,8 @@ class StoreEventRequest extends FormRequest
             'is_recorded' => 'nullable|boolean',
             'region_ids' => 'nullable|array',
             'is_hidden' => 'sometimes|boolean',
+            'source' => 'nullable|string|max:255',
+            Event::PREVIEW => 'nullable|image|max:2048',
             Event::IMAGES_FILES => 'nullable|array',
             Event::FILES => 'nullable|array',
             ...$this->contactRules()

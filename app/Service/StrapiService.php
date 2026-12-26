@@ -50,6 +50,29 @@ final readonly class StrapiService
     }
 
     /**
+     * Deletes one news item. False if there is no such item.
+     */
+    public function deleteNews(int $id): bool
+    {
+        $http = Http::withToken($this->token);
+        $found = $http->get("{$this->baseUrl}/news/$id", ['populate' => '*']);
+        if ($found->status() === 404) {
+            return false;
+        }
+        $item = $found->throw()->json();
+        $item = $item['data'] ?? $item;
+        $http->delete("{$this->baseUrl}/news/$id")->throw();
+
+        // The aggregator uploads a picture per item. Others may be used elsewhere, so they stay.
+        $imageId = $item['image']['id'] ?? null;
+        if ($imageId && str_starts_with($item['slug'] ?? '', 'ai-')) {
+            $http->delete("{$this->baseUrl}/upload/files/$imageId");
+        }
+
+        return true;
+    }
+
+    /**
      * Delete Resources by filters
      * @param array $filters
      * @return void

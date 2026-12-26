@@ -8,7 +8,7 @@ use App\Http\Resources\EventBriefResource;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
 use App\Service\EventService;
-use Symfony\Component\HttpFoundation\Request;
+use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
@@ -23,12 +23,28 @@ class EventController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
+        // This route is public, so the default guard does not read the token.
+        $user = auth('sanctum')->user();
         $userId = $user?->id;
         $profileId = $user?->profile?->id;
 
+        $filters = $request->validate([
+            'date_from' => 'nullable|date',
+            'date_to' => 'nullable|date',
+            'category' => 'nullable|string',
+            'region_id' => 'nullable|integer',
+            'city' => 'nullable|string',
+            'source' => 'nullable|string',
+            'status' => 'nullable|in:hidden,published',
+        ]);
+        if (!$user?->isAdmin()) {
+            unset($filters['source'], $filters['status']);
+        }
+        // An admin who asks for a source or for what is on review means the hidden events too.
+        $withHidden = $request->boolean('with_hidden') || isset($filters['source']) || ($filters['status'] ?? null) === 'hidden';
+
         $query = Event::query()->with(['owner', 'media'])
-            ->visibleTo(auth('sanctum')->user(), $request->boolean('with_hidden'))
+            ->visibleTo($user, $withHidden)
             ->withCount([
                 'favorites as is_favorite' => fn($q) => $q->where('user_id', $userId),
             ]);
@@ -43,8 +59,8 @@ class EventController extends Controller
         });
 
         if ($request->has('favorite') && $request->input('favorite') === 'true' ) {
-            $query->whereHas('favorites', function ($q) use ($profileId) {
-                $q->where('user_id', $profileId);
+            $query->whereHas('favorites', function ($q) use ($userId) {
+                $q->where('user_id', $userId);
             });
         }
 
@@ -66,9 +82,47 @@ class EventController extends Controller
             }
         }
 
-        $resources = $query->orderBy('created_at', 'DESC')
+        $query->when($filters['date_from'] ?? null, fn($q, $date) => $q->whereDate('date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn($q, $date) => $q->whereDate('date', '<=', $date))
+            ->when($filters['category'] ?? null, fn($q, $category) => $q->whereJsonContains('category', $category))
+            ->when($filters['region_id'] ?? null, fn($q, $id) => $this->inRegion($q, $id))
+            ->when($filters['city'] ?? null, fn($q, $city) => $q->where('location', $city))
+            ->when($filters['source'] ?? null, fn($q, $source) => $q->where('source', $source))
+            ->when($filters['status'] ?? null, fn($q, $status) => $q->where('is_hidden', $status === 'hidden'))
+            // A period is read from its beginning.
+            ->when(isset($filters['date_from']) || isset($filters['date_to']), fn($q) => $q->orderBy('date'));
+
+        $resources = $query->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')
             ->paginate($request->input('pageSize', 10));
         return EventBriefResource::collection($resources);
+    }
+
+    /**
+     * Values to choose from in the filters: only those that some visible event has.
+     */
+    public function filters(Request $request)
+    {
+        $request->validate(['region_id' => 'nullable|integer']);
+        $viewer = auth('sanctum')->user();
+        $visible = fn() => Event::query()->visibleTo($viewer, $request->boolean('with_hidden'));
+
+        return response()->json(['data' => [
+            'categories' => $visible()->pluck('category')->flatten()->filter()->unique()->sort()->values(),
+            'cities' => $visible()->whereNotNull('location')->where('location', '<>', '')
+                // Without a city the aggregator puts the region here.
+                ->whereRaw("location !~* '(область|край|республика|округ|россия)'")
+                ->when($request->input('region_id'), fn($q, $id) => $this->inRegion($q, $id))
+                ->distinct()->orderBy('location')->pluck('location'),
+            'sources' => $viewer?->isAdmin() ? Event::query()->whereNotNull('source')->distinct()->orderBy('source')->pluck('source') : [],
+        ]]);
+    }
+
+    /**
+     * The ids are stored as numbers or as strings, depending on the form.
+     */
+    private function inRegion($query, int|string $id)
+    {
+        return $query->where(fn($q) => $q->whereJsonContains('region_ids', (int) $id)->orWhereJsonContains('region_ids', (string) $id));
     }
 
     /**

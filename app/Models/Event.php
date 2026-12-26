@@ -29,6 +29,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property-read \Illuminate\Support\Carbon $updated_at
  * @property array $region_ids
  * @property bool $is_hidden
+ * @property string|null $source
  */
 class Event extends Model implements HasMedia
 {
@@ -39,6 +40,8 @@ class Event extends Model implements HasMedia
 
     const IMAGES_FILES = "images_files";
     const FILES = "files_section";
+    /** A small picture for the cards, made by the aggregator. */
+    const PREVIEW = "preview_file";
 
 
     protected $fillable = [
@@ -57,7 +60,8 @@ class Event extends Model implements HasMedia
         'external_link',
         'region_ids',
         'privacy_hide',
-        'is_hidden'
+        'is_hidden',
+        'source'
     ];
 
     protected $casts = [
@@ -99,6 +103,7 @@ class Event extends Model implements HasMedia
     {
         $this->addMediaCollection(self::IMAGES_FILES);
         $this->addMediaCollection(self::FILES);
+        $this->addMediaCollection(self::PREVIEW)->singleFile();
     }
 
     public function owner()

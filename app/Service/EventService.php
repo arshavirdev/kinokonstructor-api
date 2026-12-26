@@ -26,6 +26,7 @@ class EventService
         $authUser = auth()->user();
         $data = $request->validated();
         $data['owner_id'] = $authUser->profile->id;
+        unset($data[Event::PREVIEW]);
 
         if (isset($data['contacts'])) {
             $data['privacy_hide'] = $this->buildPrivacyHide($data['contacts']);
@@ -59,6 +60,10 @@ class EventService
             Event::FILES
         );
 
+        if ($request->hasFile(Event::PREVIEW)) {
+            $event->addMedia($request->file(Event::PREVIEW))->toMediaCollection(Event::PREVIEW);
+        }
+
         $event->load(['media', 'contacts']);
         return $event;
     }
@@ -67,6 +72,7 @@ class EventService
     {
         $data = $request->validated();
         $authUser = auth()->user();
+        $firstImage = $event->getFirstMedia(Event::IMAGES_FILES)?->id;
 
         if (isset($data['contacts'])) {
             $data['privacy_hide'] = $this->buildPrivacyHide($data['contacts']);
@@ -99,6 +105,11 @@ class EventService
             $filesMediaDto,
             Event::FILES
         );
+
+        // The small picture belongs to the first one.
+        if ($event->refresh()->getFirstMedia(Event::IMAGES_FILES)?->id !== $firstImage) {
+            $event->clearMediaCollection(Event::PREVIEW);
+        }
 
         $event->load(['media', 'contacts']);
         return $event;

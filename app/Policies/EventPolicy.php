@@ -53,7 +53,7 @@ class EventPolicy
      */
     public function update(User $user, Event $event)
     {
-        return $user->id === $event->owner_id;
+        return $user->profile?->id === $event->owner_id;
     }
 
     /**
@@ -65,7 +65,7 @@ class EventPolicy
      */
     public function delete(User $user, Event $event)
     {
-       return $user->id === $event->owner_id;
+        return $user->isAdmin() || $user->profile?->id === $event->owner_id;
     }
 
     /**

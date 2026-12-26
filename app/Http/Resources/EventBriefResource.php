@@ -20,7 +20,8 @@ class EventBriefResource extends JsonResource
      */
     public function toArray($request)
     {
-        $user = auth()->user();
+        // Also on public routes, where the default guard does not read the token.
+        $user = auth('sanctum')->user();
         $is_owner = (string) $this->owner_id === (string) $user?->profile?->id;
 
         return [
@@ -39,6 +40,9 @@ class EventBriefResource extends JsonResource
             'date' => $this->date,
             'region_ids' => $this->region_ids,
             'is_hidden' => (bool) $this->is_hidden,
+            // Who took the event from where is for admins only.
+            'source' => $this->when((bool) $user?->isAdmin(), $this->source),
+            'preview_url' => $this->getFirstMedia(Event::PREVIEW)?->getFullUrl(),
             Event::IMAGES_FILES => MediaResource::collection($this->getMedia(Event::IMAGES_FILES))
         ];
     }
