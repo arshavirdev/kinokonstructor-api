@@ -15,6 +15,7 @@ trait HasContactRules
             'contacts.other' => 'nullable|array',
             'contacts.telVisible' => 'nullable|boolean',
             'contacts.emailVisible' => 'nullable|boolean',
+            'contacts.websiteVisible' => 'nullable|boolean',
         ];
     }
 }

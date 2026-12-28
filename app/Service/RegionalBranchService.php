@@ -123,6 +123,10 @@ class RegionalBranchService
             $privacy[] = 'email';
         }
 
+        if (isset($contacts['websiteVisible']) && $contacts['websiteVisible'] === false) {
+            $privacy[] = 'website';
+        }
+
         return $privacy;
     }
 }

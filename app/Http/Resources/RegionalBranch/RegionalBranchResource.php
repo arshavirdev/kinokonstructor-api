@@ -37,6 +37,7 @@ class RegionalBranchResource extends JsonResource
         $contactsData = $contactsArray->toArray($request);
         $contactsData['telVisible'] = !in_array('phone', $privacy);
         $contactsData['emailVisible'] = !in_array('email', $privacy);
+        $contactsData['websiteVisible'] = !in_array('website', $privacy);
 
         $data = [
             'id' => $this->id,
