@@ -58,6 +58,8 @@ class RegionalBranch extends Model implements HasMedia
 
     public function news()
     {
-        return $this->hasMany(BranchNews::class, 'branch_id');
+        // News written by hand have no date of their own.
+        return $this->hasMany(BranchNews::class, 'branch_id')
+            ->orderByRaw('coalesce(published_at, created_at) DESC')->orderByDesc('id');
     }
 }

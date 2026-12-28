@@ -24,6 +24,8 @@ class BranchNewsResource extends JsonResource
             'description' => $this->description,
             'short_description' => $this->short_description,
             'created_at' => $this->created_at,
+            'published_at' => $this->published_at,
+            'source_url' => $this->source_url,
             'image_file' => new MediaResource($this->getFirstMedia(BranchNews::IMAGE)),
         ];
     }

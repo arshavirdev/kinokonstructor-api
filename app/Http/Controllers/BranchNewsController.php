@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegionalBranch\BranchNewsRequest;
+use App\Http\Requests\RegionalBranch\ImportBranchNewsRequest;
 use App\Http\Resources\RegionalBranch\BranchNewsResource;
 use App\Models\BranchNews;
 use App\Models\RegionalBranch;
@@ -14,6 +15,25 @@ class BranchNewsController extends Controller
     {
         $branchNews = BranchNews::findOrFail($id);
         return new BranchNewsResource($branchNews);
+    }
+
+    /**
+     * Adds one news item from another site and leaves the others alone. An item sent before is not touched:
+     * people may have edited it since.
+     */
+    public function import(RegionalBranch $regionalBranch, ImportBranchNewsRequest $request)
+    {
+        $data = $request->safe()->except('image_file');
+
+        $news = DB::transaction(function () use ($regionalBranch, $request, $data) {
+            $news = $regionalBranch->news()->firstOrCreate(['source_url' => $data['source_url']], $data);
+            if ($news->wasRecentlyCreated && $request->hasFile('image_file')) {
+                $news->addMediaFromRequest('image_file')->toMediaCollection(BranchNews::IMAGE);
+            }
+            return $news;
+        });
+
+        return response()->json(['data' => ['id' => $news->id, 'created' => $news->wasRecentlyCreated]]);
     }
 
     /**

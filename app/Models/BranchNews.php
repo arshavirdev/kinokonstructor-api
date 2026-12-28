@@ -18,7 +18,9 @@ class BranchNews extends Model implements HasMedia
         'title',
         'short_description',
         'description',
-        'category'
+        'category',
+        'source_url',
+        'published_at'
     ];
 
     protected $casts = [
