@@ -7,6 +7,7 @@ use App\Http\Requests\RegionalBranch\ImportBranchNewsRequest;
 use App\Http\Resources\RegionalBranch\BranchNewsResource;
 use App\Models\BranchNews;
 use App\Models\RegionalBranch;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BranchNewsController extends Controller
@@ -23,17 +24,34 @@ class BranchNewsController extends Controller
      */
     public function import(RegionalBranch $regionalBranch, ImportBranchNewsRequest $request)
     {
-        $data = $request->safe()->except('image_file');
+        $data = $request->safe()->except(['image_file', 'replace_image']);
 
         $news = DB::transaction(function () use ($regionalBranch, $request, $data) {
             $news = $regionalBranch->news()->firstOrCreate(['source_url' => $data['source_url']], $data);
-            if ($news->wasRecentlyCreated && $request->hasFile('image_file')) {
+            $replace = $request->boolean('replace_image');
+            if ($replace) {
+                $news->clearMediaCollection(BranchNews::IMAGE);
+            }
+            if (($replace || $news->wasRecentlyCreated) && $request->hasFile('image_file')) {
                 $news->addMediaFromRequest('image_file')->toMediaCollection(BranchNews::IMAGE);
             }
             return $news;
         });
 
         return response()->json(['data' => ['id' => $news->id, 'created' => $news->wasRecentlyCreated]]);
+    }
+
+    /**
+     * Takes back an item imported by mistake.
+     */
+    public function withdraw(RegionalBranch $regionalBranch, Request $request)
+    {
+        $data = $request->validate(['source_url' => 'required|string']);
+        $news = $regionalBranch->news()->where('source_url', $data['source_url'])->first();
+        // Through the model, so that its picture goes too.
+        $news?->delete();
+
+        return response()->json(['data' => ['deleted' => (bool) $news]]);
     }
 
     /**

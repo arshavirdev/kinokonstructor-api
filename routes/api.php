@@ -167,6 +167,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('aggregator-requests/take', [AggregatorRequestController::class, 'take']);
         Route::put('aggregator-requests/{aggregatorRequest}', [AggregatorRequestController::class, 'update']);
         Route::post('regional-branches/{regionalBranch}/news/import', [BranchNewsController::class, 'import']);
+        Route::delete('regional-branches/{regionalBranch}/news/import', [BranchNewsController::class, 'withdraw']);
         Route::delete('news/{news}', [NewsController::class, 'destroy'])->whereNumber('news');
         Route::post('hidden-events/show', [EventController::class, 'showHidden']);
         Route::get('parser-settings', [ParserSettingController::class, 'index']);

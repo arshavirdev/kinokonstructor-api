@@ -15,6 +15,8 @@ class ImportBranchNewsRequest extends FormRequest
             'description' => 'required|string',
             'source_url' => 'required|url',
             'published_at' => 'required|date',
+            // Puts the sent picture, or none, in place of the one the item has.
+            'replace_image' => 'sometimes|boolean',
             'image_file' => 'sometimes|file|image|max:2048',
         ];
     }
