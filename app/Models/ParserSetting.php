@@ -15,6 +15,8 @@ class ParserSetting extends Model
     public const DEFAULTS = [
         'events' => ['mode' => 'date', 'count' => 30, 'days' => 90],
         'news' => ['mode' => 'date', 'count' => 30, 'days' => 14],
+        // News on the pages of the regional branches.
+        'branch_news' => ['mode' => 'date', 'count' => 30, 'days' => 14],
     ];
 
     protected $primaryKey = 'module';
