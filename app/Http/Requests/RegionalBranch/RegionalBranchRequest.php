@@ -3,6 +3,7 @@
 namespace App\Http\Requests\RegionalBranch;
 
 use App\Http\Requests\Traits\HasContactRules;
+use App\Models\RegionalBranch;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegionalBranchRequest extends FormRequest
@@ -34,7 +35,9 @@ class RegionalBranchRequest extends FormRequest
             'city' => 'sometimes|nullable|string',
             'manager' => 'sometimes|nullable|array',
             'address' => 'sometimes|nullable|string',
-            ...$this->contactRules()
+            'news_url' => 'sometimes|nullable|url:http,https|max:2048',
+            ...$this->contactRules(),
+            'contacts.website.*' => ['string', 'regex:' . RegionalBranch::DOMAIN],
         ];
     }
 }

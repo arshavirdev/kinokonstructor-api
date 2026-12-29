@@ -45,6 +45,7 @@ class RegionalBranchResource extends JsonResource
             'contacts' => $contactsData,
             'address' => $this->address,
             'city' => $this->city,
+            'news_url' => $this->news_url,
         ];
 
 

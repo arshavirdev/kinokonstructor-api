@@ -14,6 +14,9 @@ class RegionalBranch extends Model implements HasMedia
 
     const DOCS_FILES = 'docs_files';
 
+    /** A site is given by its domain: a page of a newspaper is not the site of a branch. */
+    const DOMAIN = '~^(https?://)?([\pL\pN-]+\.)+[\pL\pN-]{2,}/?$~iu';
+
     protected $fillable = [
         'title',
         'owner_id',
@@ -23,7 +26,9 @@ class RegionalBranch extends Model implements HasMedia
         'city',
         'manager',
         'address',
-        'privacy_hide'
+        'privacy_hide',
+        // Where the aggregator takes the news of the branch from. Not shown to visitors.
+        'news_url',
     ];
 
     protected $casts = [

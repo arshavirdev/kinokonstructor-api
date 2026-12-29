@@ -123,7 +123,8 @@ class RegionalBranchService
             $privacy[] = 'email';
         }
 
-        if (isset($contacts['websiteVisible']) && $contacts['websiteVisible'] === false) {
+        // Unlike the phone and the email, the site is shown only when that was asked for.
+        if (($contacts['websiteVisible'] ?? false) !== true) {
             $privacy[] = 'website';
         }
 
