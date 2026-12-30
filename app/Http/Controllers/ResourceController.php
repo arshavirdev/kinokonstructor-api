@@ -35,7 +35,7 @@ class ResourceController extends Controller
         });
 
         $query->when($request->filled('search'), function ($q) use ($request) {
-            $q->where('title', 'like', '%' . $request->get('search') . '%');
+            $q->where('title', 'ilike', '%' . $request->get('search') . '%');
         });
 
         $query->when(filter_var($request->input('favorite'), FILTER_VALIDATE_BOOLEAN), function ($q) use ($profileId) {
@@ -62,7 +62,20 @@ class ResourceController extends Controller
              });
         }
 
-        $resources = $query->orderBy('created_at', 'DESC')
+        $categories = array_filter((array) $request->input('filter.categories', []), 'is_string');
+        if ($categories) {
+            $query->where(function ($query) use ($categories) {
+                foreach ($categories as $category) {
+                    $query->orWhereJsonContains('category', $category);
+                }
+            });
+        }
+
+        // Cards added by people go first, the newest on top; those collected from other sites follow by title.
+        $resources = $query->orderByRaw('source_key IS NOT NULL')
+            ->orderByRaw('CASE WHEN source_key IS NULL THEN created_at END DESC')
+            ->orderBy('title')
+            ->orderBy('id')
             ->paginate($request->input('pageSize', 10));
         return ResourceResource::collection($resources);
     }

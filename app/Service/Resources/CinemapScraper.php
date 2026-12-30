@@ -52,7 +52,7 @@ class CinemapScraper
                 'title' => $title,
                 'short_description' => '',
                 'description' => $description,
-                'category' => ["Трюковые Съемки"],
+                'category' => ["Трюковые съемки"],
                 'owner_id' => $user->profile->id,
                 'region_id' => 1,
                 'parameters' => [],

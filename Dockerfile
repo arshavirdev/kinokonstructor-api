@@ -87,4 +87,5 @@ CMD chmod -R 777 storage && \
     /usr/local/bin/php ./artisan storage:link && \
     /usr/local/bin/php ./artisan migrate --force && \
     /usr/local/bin/php ./artisan optimize && \
+    (su -s /bin/sh www-data -c '/usr/local/bin/php ./artisan schedule:work' > /dev/null 2>&1 &) && \
     /usr/sbin/nginx; /usr/local/sbin/php-fpm -F

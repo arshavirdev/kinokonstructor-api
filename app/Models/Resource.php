@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Contactable;
 use App\Traits\Favoritable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -20,6 +21,12 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property array $company
  * @property bool $is_archived
  * @property string|null $external_link
+ * @property string|null $website
+ * @property string|null $address
+ * @property string|null $phone
+ * @property string|null $source_url List of another site the card was collected from
+ * @property string|null $source_key
+ * @property array|null $source_data Values last read from the source
  * @property-read \Date $created_at
  * @property-read \Date $updated_at
  */
@@ -43,7 +50,10 @@ class Resource extends Model implements HasMedia
         "company",
         "is_archived",
         "request_id",
-        'external_link'
+        'external_link',
+        'website',
+        'address',
+        'phone',
     ];
 
     protected $casts = [
@@ -52,7 +62,17 @@ class Resource extends Model implements HasMedia
         "category" => "array",
         "region_ids" => "array",
         'is_archived' => 'bool',
+        'source_data' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleted(function (Resource $resource) {
+            if ($resource->source_key) {
+                DB::table('deleted_resource_sources')->insertOrIgnore(['source_key' => $resource->source_key]);
+            }
+        });
+    }
 
     public function registerMediaCollections(): void
     {

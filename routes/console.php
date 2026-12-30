@@ -20,4 +20,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('telescope:prune')->daily();
+// After the nightly runs of the aggregator, which start at 00:00 and 01:00.
+Schedule::command('resources:scrape-proficinema')->monthlyOn(1, '03:00')->timezone('Europe/Moscow')->withoutOverlapping();
 // news:scrape and events:scrape are replaced by kinokonstructor-aggregator and no longer run on a schedule.
